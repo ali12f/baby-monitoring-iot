@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BabyBreath Dashboard</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1324;
+      --surface: rgba(18, 25, 52, 0.95);
+      --surface-soft: rgba(24, 34, 72, 0.95);
+      --panel: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #eef2ff;
+      --muted: #9aa3c4;
+      --accent: #a855f7;
+      --accent-soft: #7c3aed;
+      --success: #14b8a6;
+      --warning: #facc15;
+      --danger: #f97316;
+      --danger-soft: #fb7185;
+      --shadow: 0 35px 120px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at top left, rgba(168, 85, 247, 0.22), transparent 28%),
+                  radial-gradient(circle at bottom right, rgba(79, 70, 229, 0.20), transparent 30%),
+                  linear-gradient(180deg, #101727 0%, #0f1324 100%);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      padding: 24px;
+    }
+
+    .page-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      gap: 28px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 28px 34px;
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .brand-mark {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: white;
+      background: linear-gradient(135deg, #8b5cf6, #22d3ee);
+      box-shadow: 0 18px 40px rgba(139, 92, 246, 0.28);
+    }
+
+    .brand-title {
+      display: grid;
+      gap: 6px;
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 2.4vw, 2.6rem);
+      letter-spacing: -0.04em;
+    }
+
+    .brand-title p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .meta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-end;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .meta p {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .user-name {
+      color: #c4b5fd;
+      font-weight: 600;
+      font-size: 0.98rem;
+      white-space: nowrap;
+    }
+
+    .dashboard-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 12px;
+      color: white;
+      text-decoration: none;
+      font-weight: 700;
+      transition: transform 150ms ease, background 150ms ease;
+    }
+
+    .logout-button {
+      background: #e53935;
+    }
+
+    .logout-button:hover {
+      transform: translateY(-1px);
+      background: #c62828;
+    }
+
+    .admin-button {
+      background: #5a1a8a;
+    }
+
+    .admin-button:hover {
+      transform: translateY(-1px);
+      background: #4c1d74;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0.55em 0.95em;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-good { background: rgba(20, 184, 166, 0.16); color: #9dffe3; }
+    .badge-watch { background: rgba(250, 204, 21, 0.14); color: #f8e58d; }
+    .badge-warning { background: rgba(249, 115, 22, 0.15); color: #ffd8a8; }
+    .badge-danger { background: rgba(251, 113, 133, 0.16); color: #ffb3c6; }
+
+    .tab-nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .tab-link {
+      padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+    }
+
+    .tab-link:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+    }
+
+    .tab-link.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    @keyframes blink {
+      0%   { opacity: 1; }
+      50%  { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
+      gap: 24px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 30px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .panel h2 {
+      margin: 0 0 18px;
+      color: white;
+      font-size: 1.2rem;
+      letter-spacing: 0.01em;
+    }
+
+    .status-card {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .status-block {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .status-block strong {
+      display: block;
+      color: #f8fafc;
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+    }
+
+    .status-block span {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .score-ring {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 10px;
+      position: relative;
+      background: radial-gradient(circle at top left, rgba(99, 102, 241, 0.2), transparent 40%),
+                  radial-gradient(circle at bottom right, rgba(14, 165, 233, 0.14), transparent 35%);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+    }
+
+    .score-ring::before {
+      content: "";
+      position: absolute;
+      inset: 16px;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      z-index: 1;
+    }
+
+    .score-ring .score-value {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+
+    .score-ring .score-value strong {
+      display: block;
+      font-size: clamp(2.25rem, 3vw, 3rem);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .score-ring .score-value span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .metric-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 22px;
+      padding: 22px;
+      min-height: 132px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .metric-card h3 {
+      margin: 0;
+      font-size: 0.96rem;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .metric-card .value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: white;
+      letter-spacing: -0.03em;
+    }
+
+    .metric-card .hint {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .sensor-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 16px;
+    }
+
+    .sensor-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
+      transition: transform 180ms ease, border-color 180ms ease;
+    }
+
+    .sensor-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(167, 139, 250, 0.35);
+    }
+
+    .sensor-card h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: #e0e7ff;
+    }
+
+    .sensor-value {
+      margin-top: 16px;
+      font-size: 2.1rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .sensor-status {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .table-shell {
+      overflow-x: auto;
+      margin-top: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+      margin-top: 18px;
+    }
+
+    thead th {
+      padding: 16px 14px;
+      text-align: left;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #c7d2fe;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      background: rgba(15, 19, 36, 0.95);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      transition: background-color 120ms ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(255,255,255,0.06);
+    }
+
+    td {
+      padding: 15px 14px;
+      color: #dbeafe;
+      font-size: 0.96rem;
+      vertical-align: middle;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.45em 0.75em;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .status-safe { background: rgba(20, 184, 166, 0.18); color: #a7f3d0; }
+    .status-watch { background: rgba(250, 204, 21, 0.18); color: #fde68a; }
+    .status-warning { background: rgba(249, 115, 22, 0.18); color: #ffbf7f; }
+    .status-danger { background: rgba(251, 113, 133, 0.18); color: #ffb3c6; }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 0.95rem;
+      padding: 12px 0 0;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .sensor-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      body { padding: 16px; }
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+      }
+      .meta { align-items: flex-start; text-align: left; }
+      .sensor-grid { grid-template-columns: 1fr; }
+      .metric-grid { grid-template-columns: 1fr; }
+      table { min-width: 100%; }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div id="alarmStopMsg" style="
+    display: none;
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e7e34;
+    color: white;
+    padding: 12px 30px;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 16px;
+    z-index: 9999;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+    Alarm stopped successfully
+  </div>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">BB</div>
+        <div class="brand-title">
+          <h1>BabyBreath Dashboard</h1>
+          <p>Infant wellness monitoring powered by real-time sensor intelligence.</p>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="user-bar">
+          <span class="user-name">👤 {{ username }}</span>
+          <button onclick="stopWarning(); showStopMessage();" style="
+    background: #b71c1c;
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 5px;">
+    STOP ALARM
+</button>
+          <a href="/export/csv" style="background:#00695c; color:white; padding:8px 18px; border-radius:8px; text-decoration:none; font-weight:bold; margin-right:8px;">📊 Export Excel</a>
+          <a href="/report/daily" style="background:#2e7d32; color:white; padding:8px 18px; border-radius:8px; text-decoration:none; font-weight:bold; margin-right:8px;">📄 Daily Report</a>
+          <a href="/report/weekly" style="background:#1565c0; color:white; padding:8px 18px; border-radius:8px; text-decoration:none; font-weight:bold; margin-right:8px;">📅 Weekly Report</a>
+          <a href="/profile" style="background:#6a1b9a; color:white; padding:8px 18px; border-radius:8px; text-decoration:none; font-weight:bold; margin-right:8px;">👶 Baby Profile</a>
+          <a href="/alerts" style="background:#ff6f00; color:white; padding:8px 18px; border-radius:8px; text-decoration:none; font-weight:bold; margin-right:8px;">🔔 Alerts</a>
+          <a href="/admin" class="dashboard-button admin-button">🔧 Admin</a>
+          <a href="/logout" class="dashboard-button logout-button">Logout</a>
+        </div>
+        <p><span class="meta-label">Live status</span> <span id="liveStatus" class="badge badge-good">Connected</span></p>
+        <p><span class="meta-label">Last synced</span> <span id="time">--</span></p>
+      </div>
+    </header>
+
+    <nav class="tab-nav">
+      <a href="#" class="tab-link active">Dashboard</a>
+      <a href="#" id="warningTab" class="tab-link" style="position: relative;">
+        Warning
+        <span id="warningBadge" style="
+            display: none;
+            position: absolute;
+            top: -8px;
+            right: -12px;
+            background: #b71c1c;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 2px 7px;
+            border-radius: 10px;
+            animation: blink 0.8s infinite;">
+            !</span>
+      </a>
+      <a href="/profile" class="tab-link">👶 Profile</a>
+      <a href="/alerts" class="tab-link">Alerts</a>
+      <a href="/sleep" class="tab-link">😴 Sleep</a>
+      <a href="/admin" class="tab-link">Admin</a>
+    </nav>
+
+    <section class="grid-2">
+      <article class="panel status-card">
+        <div>
+          <h2>Health overview</h2>
+          <div class="score-ring" id="scoreRing">
+            <div class="score-value">
+              <strong id="scoreValue">--</strong>
+              <span id="scoreLabel">Awaiting data</span>
+            </div>
+          </div>
+        </div>
+        <div class="metric-grid">
+          <div class="metric-card">
+            <h3>Recommended environment</h3>
+            <div class="value">20-24°C / 40-60%</div>
+            <div class="hint">Maintain stable room temperature and humidity for infant comfort.</div>
+          </div>
+          <div class="metric-card">
+            <h3>Active alert channel</h3>
+            <div class="value" id="alertMode">Normal monitoring</div>
+            <div class="hint">Alerts update automatically based on breathing, motion, and air quality.</div>
+          </div>
+        </div>
+      </article>
+
+      <aside class="panel">
+        <h2>Critical sensors</h2>
+        <div class="sensor-grid">
+          <div class="sensor-card">
+            <h3>🌡️ Temperature</h3>
+            <div class="sensor-value" id="temp">--</div>
+            <div class="sensor-status">Ambient temperature in the nursery.</div>
+          </div>
+          <div class="sensor-card">
+            <h3>💧 Humidity</h3>
+            <div class="sensor-value" id="hum">--</div>
+            <div class="sensor-status">Ideal moisture levels support healthy breathing.</div>
+          </div>
+          <div class="sensor-card">
+            <h3>🌬️ Air Quality</h3>
+            <div class="sensor-value" id="air">--</div>
+            <div class="sensor-status">Monitors air purity and pollutant exposure.</div>
+          </div>
+          <div class="sensor-card">
+            <h3>🏃 Motion</h3>
+            <div class="sensor-value" id="motion">--</div>
+            <div class="sensor-status">Motion detection for movement and activity awareness.</div>
+          </div>
+          <div class="sensor-card">
+            <h3>🫁 Breathing</h3>
+            <div class="sensor-value" id="breath">--</div>
+            <div class="sensor-status">Monitors breathing patterns and vibration behavior.</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="panel">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:20px;">
+        <h2>📈 Live Health Score</h2>
+        <span style="font-size:0.88rem; color:var(--muted);">Last 20 readings — updates every 2s</span>
+      </div>
+      <div style="position:relative; height:260px;">
+        <canvas id="healthChart"></canvas>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <h2>Recent system readings</h2>
+        <span class="badge badge-good" id="refreshStatus">Auto-refresh every 2s</span>
+      </div>
+      <div class="table-shell">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Temp</th>
+              <th>Humidity</th>
+              <th>Air</th>
+              <th>Motion</th>
+              <th>Breathing</th>
+              <th>Score</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="8">Loading latest history...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="footer-note">This dashboard shows the latest 20 readings from your BabyBreath sensor suite for quick analysis and response.</p>
+    </section>
+  </div>
+
+  <script>
+    // ── Alert Sound System ─────────────────────────────────────
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playBeep(frequency, duration, volume, type = "sine") {
+        const oscillator = audioCtx.createOscillator();
+        const gainNode   = audioCtx.createGain();
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.frequency.value = frequency;
+        oscillator.type            = type;
+        gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        oscillator.start(audioCtx.currentTime);
+        oscillator.stop(audioCtx.currentTime + duration);
+    }
+
+    // ── Continuous Warning Alarm ───────────────────────────────
+    let warningInterval = null;   // holds the repeating alarm
+    let dangerInterval  = null;
+
+    function stopWarning() {
+        if (warningInterval) {
+            clearInterval(warningInterval);
+            warningInterval = null;
+        }
+        if (dangerInterval) {
+            clearInterval(dangerInterval);
+            dangerInterval = null;
+        }
+        // Clear the blinking badge
+        const badge = document.getElementById("warningBadge");
+        if (badge) badge.style.display = "none";
+    }
+
+    // Press SPACE or ESC to stop the alarm
+    document.addEventListener("keydown", function(e) {
+        if (e.key === " " || e.key === "Escape") {
+            stopWarning();
+            showStopMessage();
+        }
+    });
+
+    function showStopMessage() {
+        const msg = document.getElementById("alarmStopMsg");
+        if (msg) {
+            msg.style.display = "block";
+            setTimeout(() => msg.style.display = "none", 3000);
+        }
+    }
+
+    function playAlertSound(level) {
+        // Always stop previous alarm before starting new one
+        stopWarning();
+
+        if (level == 1) {
+            // WATCH — 2 soft beeps once, does not repeat
+            playBeep(520, 0.5, 0.4);
+            setTimeout(() => playBeep(520, 0.5, 0.4), 600);
+        }
+        else if (level == 2) {
+            // WARNING — repeats every 3 seconds until you press SPACE or ESC
+            warningInterval = setInterval(() => {
+                playBeep(750, 0.6, 0.8);
+                setTimeout(() => playBeep(750, 0.6, 0.8), 600);
+                setTimeout(() => playBeep(750, 0.6, 0.8), 1200);
+            }, 3000);
+            // Play immediately first time without waiting 3 seconds
+            playBeep(750, 0.6, 0.8);
+            setTimeout(() => playBeep(750, 0.6, 0.8), 600);
+            setTimeout(() => playBeep(750, 0.6, 0.8), 1200);
+        }
+        else if (level == 3) {
+            // DANGER — repeats every 2.5 seconds until you press SPACE or ESC
+            dangerInterval = setInterval(() => {
+                playBeep(1400, 0.5, 1.5, "square");
+                setTimeout(() => playBeep(1400, 0.5, 1.5, "square"), 400);
+                setTimeout(() => playBeep(1400, 0.5, 1.5, "square"), 800);
+                setTimeout(() => playBeep(1400, 0.5, 1.5, "square"), 1200);
+                setTimeout(() => playBeep(1400, 0.5, 1.5, "square"), 1600);
+                setTimeout(() => playBeep(1400, 0.5, 1.5, "square"), 2000);
+            }, 2500);
+            // Play immediately first time
+            playBeep(1400, 0.5, 1.5, "square");
+            setTimeout(() => playBeep(1400, 0.5, 1.5, "square"), 400);
+            setTimeout(() => playBeep(1400, 0.5, 1.5, "square"), 800);
+            setTimeout(() => playBeep(1400, 0.5, 1.5, "square"), 1200);
+            setTimeout(() => playBeep(1400, 0.5, 1.5, "square"), 1600);
+            setTimeout(() => playBeep(1400, 0.5, 1.5, "square"), 2000);
+        }
+    }
+
+    let lastSoundLevel = 0;  // tracks last level to avoid repeating sound
+
+    const levelClass = ["badge-good", "badge-watch", "badge-warning", "badge-danger"];
+    const levelName = ["SAFE", "WATCH", "WARNING", "DANGER"];
+    const statusPill = ["status-safe", "status-watch", "status-warning", "status-danger"];
+
+    function getRingStyle(score) {
+      const degrees = Math.min(100, Math.max(0, score)) * 3.6;
+      const color = score >= 80 ? "#14b8a6" : score >= 60 ? "#facc15" : score >= 40 ? "#f97316" : "#fb7185";
+      return `background: conic-gradient(${color} ${degrees}deg, rgba(255,255,255,0.05) ${degrees}deg 360deg);`;
+    }
+
+    function renderLatest(d) {
+      const scoreRing = document.getElementById("scoreRing");
+      scoreRing.style.cssText = getRingStyle(d.health_score);
+      document.getElementById("scoreValue").innerText = d.health_score;
+      document.getElementById("scoreLabel").innerText = `${levelName[d.alert_level]} STATUS`;
+      document.getElementById("temp").innerText = `${d.temperature}°C`;
+      document.getElementById("hum").innerText = `${d.humidity}%`;
+      document.getElementById("air").innerText = d.air_quality === 0 ? "Good ✅" : "Poor ❌";
+      document.getElementById("motion").innerText = d.motion_detected ? "Yes 🏃" : "No 😴";
+      document.getElementById("breath").innerText = d.vibration_detected ? "Yes 🫁" : "No ⛔";
+      document.getElementById("time").innerText = d.timestamp;
+      document.getElementById("alertMode").innerText = d.alert_level === 0 ? "Normal monitoring" : d.alert_level === 1 ? "Under observation" : d.alert_level === 2 ? "Action recommended" : "Critical alert";
+      document.getElementById("liveStatus").className = `badge ${levelClass[d.alert_level]}`;
+      document.getElementById("liveStatus").innerText = d.alert_level === 0 ? "Connected" : d.alert_level === 1 ? "Info" : d.alert_level === 2 ? "Warning" : "Critical";
+      document.getElementById("refreshStatus").className = `badge ${levelClass[d.alert_level]}`;
+      document.getElementById("refreshStatus").innerText = d.alert_level === 0 ? "Auto-refresh every 2s" : d.alert_level === 1 ? "Monitoring closely" : d.alert_level === 2 ? "Immediate review" : "Immediate action required";
+
+      const badge = document.getElementById("warningBadge");
+
+      if (d.alert_level === 2) {
+          // Show blinking WARNING badge
+          badge.style.display     = "inline-block";
+          badge.style.background  = "#e65100";
+          badge.innerText         = "WARNING !";
+      }
+      else if (d.alert_level === 3) {
+          // Show blinking DANGER badge
+          badge.style.display     = "inline-block";
+          badge.style.background  = "#b71c1c";
+          badge.innerText         = "DANGER !";
+      }
+      // Badge only clears when alarm is manually stopped
+    }
+
+    function renderHistory(rows) {
+      const tbody = document.getElementById("tableBody");
+      if (!rows || rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8">No historical readings available.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(r => {
+        const status = levelName[r.alert_level];
+        return `
+          <tr>
+            <td>${r.timestamp}</td>
+            <td>${r.temperature}°C</td>
+            <td>${r.humidity}%</td>
+            <td>${r.air_quality === 0 ? "Good" : "Poor"}</td>
+            <td>${r.motion_detected ? "Yes" : "No"}</td>
+            <td>${r.vibration_detected ? "Yes" : "No"}</td>
+            <td>${r.health_score}</td>
+            <td><span class="status-pill ${statusPill[r.alert_level]}">${status}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function updateDashboard() {
+      try {
+        const latestResponse = await fetch("/api/latest");
+        const latestData = await latestResponse.json();
+        renderLatest(latestData);
+        // Only START the alarm when level becomes warning/danger
+        // Never auto-stop it — only manual key/button stops it
+        if (latestData.alert_level >= 2 && warningInterval === null && dangerInterval === null) {
+            playAlertSound(latestData.alert_level);
+        }
+        lastSoundLevel = latestData.alert_level;
+      } catch (error) {
+        document.getElementById("liveStatus").className = "badge badge-danger";
+        document.getElementById("liveStatus").innerText = "Disconnected";
+        document.getElementById("refreshStatus").className = "badge badge-danger";
+        document.getElementById("refreshStatus").innerText = "Connection lost";
+      }
+
+      try {
+        const historyResponse = await fetch("/api/history");
+        const historyData = await historyResponse.json();
+        renderHistory(historyData);
+      } catch (error) {
+        document.getElementById("tableBody").innerHTML = `<tr><td colspan="8">Unable to load history.</td></tr>`;
+      }
+    }
+
+    // ── Health Score Chart ─────────────────────────────────────
+    const ctx = document.getElementById("healthChart").getContext("2d");
+
+    const healthChart = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: [],
+        datasets: [{
+          label: "Health Score",
+          data: [],
+          borderColor: "#a855f7",
+          backgroundColor: "rgba(168, 85, 247, 0.12)",
+          borderWidth: 2.5,
+          pointBackgroundColor: [],
+          pointBorderColor: "transparent",
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          fill: true,
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 400 },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "rgba(15,19,36,0.95)",
+            borderColor: "rgba(168,85,247,0.4)",
+            borderWidth: 1,
+            titleColor: "#c4b5fd",
+            bodyColor: "#eef2ff",
+            callbacks: {
+              label: ctx => ` Score: ${ctx.parsed.y}/100`
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: {
+              color: "#9aa3c4",
+              font: { size: 11 },
+              maxTicksLimit: 10,
+              maxRotation: 30
+            },
+            grid: { color: "rgba(255,255,255,0.05)" }
+          },
+          y: {
+            min: 0,
+            max: 100,
+            ticks: {
+              color: "#9aa3c4",
+              font: { size: 11 },
+              stepSize: 20,
+              callback: val => val + "/100"
+            },
+            grid: { color: "rgba(255,255,255,0.05)" },
+            border: { dash: [4, 4] }
+          }
+        }
+      }
+    });
+
+    function getPointColor(score) {
+      if (score >= 80) return "#14b8a6";
+      if (score >= 60) return "#facc15";
+      if (score >= 40) return "#f97316";
+      return "#fb7185";
+    }
+
+    function updateChart(rows) {
+      if (!rows || rows.length === 0) return;
+      const sorted = [...rows].reverse();
+      const labels  = sorted.map(r => r.timestamp.slice(11, 19));
+      const scores  = sorted.map(r => r.health_score);
+      const colors  = scores.map(getPointColor);
+
+      healthChart.data.labels                              = labels;
+      healthChart.data.datasets[0].data                   = scores;
+      healthChart.data.datasets[0].pointBackgroundColor   = colors;
+
+      // Change line color based on latest score
+      const latest = scores[scores.length - 1];
+      healthChart.data.datasets[0].borderColor            = getPointColor(latest);
+      healthChart.data.datasets[0].backgroundColor        = getPointColor(latest).replace(")", ", 0.10)").replace("rgb", "rgba");
+
+      healthChart.update();
+    }
+
+    async function updateDashboard() {
+      try {
+        const latestResponse = await fetch("/api/latest");
+        const latestData = await latestResponse.json();
+        renderLatest(latestData);
+        if (latestData.alert_level >= 2 && warningInterval === null && dangerInterval === null) {
+            playAlertSound(latestData.alert_level);
+        }
+        lastSoundLevel = latestData.alert_level;
+      } catch (error) {
+        document.getElementById("liveStatus").className = "badge badge-danger";
+        document.getElementById("liveStatus").innerText = "Disconnected";
+        document.getElementById("refreshStatus").className = "badge badge-danger";
+        document.getElementById("refreshStatus").innerText = "Connection lost";
+      }
+
+      try {
+        const historyResponse = await fetch("/api/history");
+        const historyData = await historyResponse.json();
+        renderHistory(historyData);
+        updateChart(historyData);
+      } catch (error) {
+        document.getElementById("tableBody").innerHTML = `<tr><td colspan="8">Unable to load history.</td></tr>`;
+      }
+    }
+
+    updateDashboard();
+    setInterval(updateDashboard, 2000);
+  </script>
+</body>
+</html>

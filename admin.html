@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BabyBreath — Admin Panel</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1324;
+      --surface: rgba(18, 25, 52, 0.95);
+      --surface-soft: rgba(24, 34, 72, 0.95);
+      --panel: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #eef2ff;
+      --muted: #9aa3c4;
+      --accent: #a855f7;
+      --accent-soft: #7c3aed;
+      --success: #14b8a6;
+      --warning: #facc15;
+      --danger: #f97316;
+      --danger-soft: #fb7185;
+      --shadow: 0 35px 120px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at top left, rgba(168, 85, 247, 0.22), transparent 28%),
+                  radial-gradient(circle at bottom right, rgba(79, 70, 229, 0.20), transparent 30%),
+                  linear-gradient(180deg, #101727 0%, #0f1324 100%);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      padding: 24px;
+    }
+
+    .page-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      gap: 28px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 28px 34px;
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .brand-mark {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: white;
+      background: linear-gradient(135deg, #f97316, #e11d48);
+      box-shadow: 0 18px 40px rgba(249, 115, 22, 0.28);
+    }
+
+    .brand-title {
+      display: grid;
+      gap: 6px;
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 2.4vw, 2.4rem);
+      letter-spacing: -0.04em;
+    }
+
+    .brand-title p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .user-info {
+      color: #c4b5fd;
+      font-weight: 600;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .dashboard-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 12px;
+      color: white;
+      text-decoration: none;
+      font-weight: 700;
+      transition: transform 150ms ease, background 150ms ease;
+    }
+
+    .btn-dashboard {
+      background: #7c3aed;
+    }
+
+    .btn-dashboard:hover {
+      transform: translateY(-1px);
+      background: #6d28d9;
+    }
+
+    .btn-logout {
+      background: #e53935;
+    }
+
+    .btn-logout:hover {
+      transform: translateY(-1px);
+      background: #c62828;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 30px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .card h2 {
+      margin: 0 0 24px;
+      color: white;
+      font-size: 1.2rem;
+      letter-spacing: 0.01em;
+    }
+
+    .error {
+      background: rgba(251, 113, 133, 0.18);
+      color: #ffb3c6;
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+      border: 1px solid rgba(251, 113, 133, 0.3);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .form-group label {
+      font-size: 0.92rem;
+      color: #c4b5fd;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    input, select {
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      color: white;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 150ms ease, background 150ms ease;
+      font-family: inherit;
+    }
+
+    input::placeholder {
+      color: #7c8aae;
+    }
+
+    input:focus, select:focus {
+      border-color: #a855f7;
+      background: rgba(168, 85, 247, 0.1);
+    }
+
+    .btn-add {
+      padding: 12px 28px;
+      background: linear-gradient(135deg, #a855f7, #7c3aed);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 150ms ease, box-shadow 150ms ease;
+    }
+
+    .btn-add:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(168, 85, 247, 0.35);
+    }
+
+    .table-shell {
+      overflow-x: auto;
+      margin-top: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 700px;
+      margin-top: 20px;
+    }
+
+    thead th {
+      padding: 16px 14px;
+      text-align: left;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #c7d2fe;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      background: rgba(15, 19, 36, 0.95);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      transition: background-color 120ms ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(255,255,255,0.06);
+    }
+
+    td {
+      padding: 15px 14px;
+      color: #dbeafe;
+      font-size: 0.95rem;
+      vertical-align: middle;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.4em 0.85em;
+      border-radius: 99px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-admin {
+      background: rgba(249, 115, 22, 0.18);
+      color: #ffbf7f;
+    }
+
+    .badge-parent {
+      background: rgba(20, 184, 166, 0.18);
+      color: #a7f3d0;
+    }
+
+    .btn-delete {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 16px;
+      background: #e53935;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 150ms ease, background 150ms ease;
+    }
+
+    .btn-delete:hover {
+      transform: translateY(-1px);
+      background: #c62828;
+    }
+
+    .user-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .stats-info {
+      color: #c4b5fd;
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    @media (max-width: 1024px) {
+      .form-row { gap: 12px; }
+      .form-group { min-width: 140px; }
+    }
+
+    @media (max-width: 720px) {
+      body { padding: 16px; }
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .topbar-right {
+        justify-content: flex-start;
+        width: 100%;
+      }
+      .card {
+        padding: 20px;
+      }
+      .form-row {
+        flex-direction: column;
+      }
+      .form-group {
+        width: 100%;
+        min-width: auto;
+      }
+      table {
+        min-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">🔧</div>
+        <div class="brand-title">
+          <h1>Admin Control</h1>
+          <p>User management and system administration panel.</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="user-info">👤 {{ username }}</span>
+        <a href="/" class="dashboard-button btn-dashboard">Dashboard</a>
+        <a href="/logout" class="dashboard-button btn-logout">Logout</a>
+      </div>
+    </header>
+
+    <!-- Add New User -->
+    <section class="card">
+      <h2>➕ Add New Parent Account</h2>
+
+      {% if error %}
+      <div class="error">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST" action="/admin/add_user">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" name="username" placeholder="e.g. parent1" required>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Enter secure password" required>
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <select name="role">
+              <option value="parent">Parent</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>&nbsp;</label>
+            <button type="submit" class="btn-add">Create Account</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Users Table -->
+    <section class="card">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+        <h2 style="margin: 0;">👥 All Users</h2>
+        <span class="stats-info">{{ users|length }} account(s)</span>
+      </div>
+      <div class="table-shell">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Created At</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+            <tr>
+              <td>#{{ user.id }}</td>
+              <td><strong>{{ user.username }}</strong></td>
+              <td>
+                <span class="badge 
+                  {% if user.role == 'admin' %}badge-admin{% else %}badge-parent{% endif %}">
+                  {{ user.role | upper }}
+                </span>
+              </td>
+              <td>{{ user.created_at }}</td>
+              <td>
+                {% if user.username != username %}
+                <a href="/admin/delete_user/{{ user.id }}" class="btn-delete"
+                   onclick="return confirm('Delete user {{ user.username }}? This action cannot be undone.')">Delete</a>
+                {% else %}
+                <span class="user-label">You (current)</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BabyBreath — Alerts</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1324;
+      --surface: rgba(18, 25, 52, 0.95);
+      --surface-soft: rgba(24, 34, 72, 0.95);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #eef2ff;
+      --muted: #9aa3c4;
+      --accent: #a855f7;
+      --accent-soft: #7c3aed;
+      --success: #14b8a6;
+      --warning: #facc15;
+      --danger: #f97316;
+      --danger-soft: #fb7185;
+      --shadow: 0 35px 120px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: radial-gradient(circle at top left, rgba(168, 85, 247, 0.22), transparent 28%),
+                  radial-gradient(circle at bottom right, rgba(79, 70, 229, 0.20), transparent 30%),
+                  linear-gradient(180deg, #101727 0%, #0f1324 100%);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      padding: 24px;
+    }
+
+    .page-shell {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      gap: 28px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 28px 34px;
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .brand-mark {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: white;
+      background: linear-gradient(135deg, #ff6f00, #ff9100);
+      box-shadow: 0 18px 40px rgba(255, 111, 0, 0.28);
+      font-size: 2rem;
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 2.2vw, 2.2rem);
+      letter-spacing: -0.04em;
+    }
+
+    .brand-title p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .user-name {
+      color: #c4b5fd;
+      font-weight: 600;
+      font-size: 0.98rem;
+      white-space: nowrap;
+    }
+
+    .dashboard-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 12px;
+      color: white;
+      text-decoration: none;
+      font-weight: 700;
+      transition: transform 150ms ease, background 150ms ease;
+    }
+
+    .dashboard-link {
+      background: #5a1a8a;
+    }
+
+    .dashboard-link:hover {
+      transform: translateY(-1px);
+      background: #6d20ad;
+    }
+
+    .logout-button {
+      background: #e53935;
+    }
+
+    .logout-button:hover {
+      transform: translateY(-1px);
+      background: #c62828;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      text-align: center;
+    }
+
+    .stat-card .number {
+      font-size: 2.8rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #a855f7, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-card.warning .number {
+      background: linear-gradient(135deg, #facc15, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-card.danger .number {
+      background: linear-gradient(135deg, #f97316, #fb923c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-card .label {
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 30px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .panel h2 {
+      margin: 0 0 24px;
+      color: white;
+      font-size: 1.3rem;
+      letter-spacing: -0.02em;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(168, 85, 247, 0.5);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 200ms ease;
+      letter-spacing: 0.01em;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent);
+      background: rgba(168, 85, 247, 0.15);
+    }
+
+    .filter-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      border-bottom: 2px solid var(--border);
+    }
+
+    th {
+      padding: 16px;
+      text-align: left;
+      color: #c4b5fd;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    td {
+      padding: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.95rem;
+    }
+
+    tbody tr {
+      transition: background 150ms ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(168, 85, 247, 0.08);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .badge-watch {
+      background: rgba(250, 204, 21, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(250, 204, 21, 0.3);
+    }
+
+    .badge-warning {
+      background: rgba(249, 115, 22, 0.18);
+      color: #ffb366;
+      border: 1px solid rgba(249, 115, 22, 0.3);
+    }
+
+    .badge-danger {
+      background: rgba(251, 113, 133, 0.18);
+      color: #ffb3c6;
+      border: 1px solid rgba(251, 113, 133, 0.3);
+    }
+
+    .icon-yes {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .icon-no {
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .no-alerts {
+      text-align: center;
+      padding: 60px 40px;
+      color: var(--muted);
+    }
+
+    .no-alerts-icon {
+      font-size: 4rem;
+      margin-bottom: 16px;
+    }
+
+    .no-alerts-text {
+      font-size: 1.1rem;
+      letter-spacing: 0.01em;
+    }
+
+    @media (max-width: 768px) {
+      body { padding: 16px; }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px;
+      }
+
+      .user-bar {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .panel {
+        padding: 20px;
+      }
+
+      th, td {
+        padding: 12px 8px;
+        font-size: 0.85rem;
+      }
+
+      .table-wrapper {
+        font-size: 0.8rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-btn {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">🔔</div>
+        <div class="brand-title">
+          <h1>Alert History</h1>
+          <p>Review all system alerts and notifications</p>
+        </div>
+      </div>
+      <div class="user-bar">
+        <span class="user-name">👤 {{ username }}</span>
+        <a href="/" class="dashboard-button dashboard-link">📊 Dashboard</a>
+        <a href="/logout" class="dashboard-button logout-button">Logout</a>
+      </div>
+    </header>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="number">{{ alerts|length }}</div>
+        <div class="label">Total Alerts</div>
+      </div>
+      <div class="stat-card warning">
+        <div class="number">{{ alerts|selectattr('alert_level','equalto',1)|list|length }}</div>
+        <div class="label">👀 Watch Alerts</div>
+      </div>
+      <div class="stat-card warning">
+        <div class="number">{{ alerts|selectattr('alert_level','equalto',2)|list|length }}</div>
+        <div class="label">⚠️ Warnings</div>
+      </div>
+      <div class="stat-card danger">
+        <div class="number">{{ alerts|selectattr('alert_level','equalto',3)|list|length }}</div>
+        <div class="label">🚨 Dangers</div>
+      </div>
+    </div>
+
+    <!-- Alerts Table -->
+    <div class="panel">
+      <h2>📋 All Alerts</h2>
+
+      <!-- Filter Buttons -->
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterTable('all', this)">All Alerts</button>
+        <button class="filter-btn" onclick="filterTable('1', this)">👀 Watch</button>
+        <button class="filter-btn" onclick="filterTable('2', this)">⚠️ Warning</button>
+        <button class="filter-btn" onclick="filterTable('3', this)">🚨 Danger</button>
+      </div>
+
+      {% if alerts %}
+      <div class="table-wrapper">
+        <table id="alertTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Timestamp</th>
+              <th>Level</th>
+              <th>Description</th>
+              <th>WhatsApp</th>
+              <th>Email</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for alert in alerts %}
+            <tr data-level="{{ alert.alert_level }}">
+              <td>#{{ alert.id }}</td>
+              <td>{{ alert.timestamp }}</td>
+              <td>
+                {% if alert.alert_level == 1 %}
+                  <span class="badge badge-watch">👀 WATCH</span>
+                {% elif alert.alert_level == 2 %}
+                  <span class="badge badge-warning">⚠️ WARNING</span>
+                {% elif alert.alert_level == 3 %}
+                  <span class="badge badge-danger">🚨 DANGER</span>
+                {% endif %}
+              </td>
+              <td>{{ alert.description }}</td>
+              <td>
+                {% if alert.sms_sent %}
+                  <span class="icon-yes">✅ Sent</span>
+                {% else %}
+                  <span class="icon-no">— Not sent</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if alert.email_sent %}
+                  <span class="icon-yes">✅ Sent</span>
+                {% else %}
+                  <span class="icon-no">— Not sent</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="no-alerts">
+        <div class="no-alerts-icon">🔔</div>
+        <p class="no-alerts-text">No alerts yet — baby is safe and healthy!</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <script>
+    function filterTable(level, btn) {
+      // Update active button
+      document.querySelectorAll('.filter-btn')
+              .forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      // Filter rows
+      document.querySelectorAll('#alertTable tbody tr').forEach(row => {
+        if (level === 'all' || row.dataset.level === level) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
